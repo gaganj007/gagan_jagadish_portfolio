@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gagan Jagadish — AI Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050810;
+  --surface: #0b1120;
+  --accent: #00f5d4;
+  --accent2: #7b2fff;
+  --accent3: #ff6b35;
+  --text: #e8eaf6;
+  --muted: #5a6a8a;
+  --card: #0e1a2e;
+  --border: rgba(0,245,212,0.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+/* CURSOR */
+#cur-dot, #cur-ring {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  top: 0; left: 0;
+  will-change: transform;
+}
+#cur-dot {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  mix-blend-mode: screen;
+  transition: width .18s, height .18s;
+}
+#cur-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--accent);
+  opacity: 0.5;
+}
+
+/* CANVAS */
+#bg-canvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 52px;
+  backdrop-filter: blur(24px);
+  background: rgba(5,8,16,0.75);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800; font-size: 1.15rem;
+  color: var(--accent); letter-spacing: -0.02em; text-decoration: none;
+}
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  color: var(--muted); text-decoration: none;
+  font-size: 0.78rem; letter-spacing: 0.08em;
+  text-transform: uppercase; font-weight: 600;
+  transition: color 0.25s;
+}
+.nav-links a:hover { color: var(--accent); }
+
+section { position: relative; z-index: 1; }
+
+/* HERO */
+#hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 120px 52px 80px;
+}
+.hero-inner {
+  max-width: 1200px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,245,212,0.07); border: 1px solid var(--border);
+  padding: 6px 16px; border-radius: 100px;
+  font-size: 0.72rem; font-weight: 600; color: var(--accent);
+  letter-spacing: 0.1em; margin-bottom: 24px;
+  animation: fadeUp 0.7s ease both;
+}
+.tag-dot {
+  width: 6px; height: 6px;
+  background: var(--accent); border-radius: 50%;
+  animation: blink 2s infinite;
+}
+@keyframes blink {
+  0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}
+}
+.hero-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800; font-size: clamp(3.2rem, 7vw, 5.8rem);
+  line-height: 0.92; letter-spacing: -0.04em; margin-bottom: 22px;
+  animation: fadeUp 0.7s 0.1s ease both;
+}
+.hero-name span {
+  display: block;
+  background: linear-gradient(130deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-desc {
+  font-size: 0.9rem; line-height: 1.85; color: var(--muted);
+  max-width: 440px; margin-bottom: 40px;
+  animation: fadeUp 0.7s 0.18s ease both;
+}
+.hero-btns { display: flex; gap: 14px; animation: fadeUp 0.7s 0.26s ease both; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px; background: var(--accent); color: #050810;
+  text-decoration: none; font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; border-radius: 6px;
+  transition: background .25s, transform .25s, box-shadow .25s;
+}
+.btn-primary:hover { background:#fff; transform:translateY(-2px); box-shadow:0 10px 36px rgba(0,245,212,0.28); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px; background: transparent; color: var(--text);
+  text-decoration: none; font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; border: 1px solid var(--border); border-radius: 6px;
+  transition: border-color .25s, color .25s, transform .25s;
+}
+.btn-secondary:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+
+/* 3D CARD */
+.hero-card-wrap { animation: fadeUp 0.7s 0.18s ease both; perspective: 900px; }
+.hero-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 32px;
+  position: relative; transform-style: preserve-3d;
+  transition: transform 0.08s linear; overflow: hidden;
+}
+.hero-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+}
+.card-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(0,245,212,0.06) 0%, transparent 65%);
+  transition: background 0.05s;
+}
+.card-header { display:flex; align-items:center; gap:14px; margin-bottom:28px; }
+.card-avatar {
+  width:50px; height:50px; border-radius:12px; flex-shrink:0;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:1.2rem; color:#fff;
+}
+.card-title { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1rem; }
+.card-sub { font-size:0.72rem; color:var(--muted); margin-top:3px; }
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+.stat-box {
+  background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+  border-radius:10px; padding:16px; position:relative; overflow:hidden;
+}
+.stat-box::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background:var(--accent); transform:scaleX(0); transform-origin:left;
+  transition:transform .45s ease;
+}
+.stat-box:hover::after { transform:scaleX(1); }
+.stat-num { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:1.9rem; color:var(--accent); line-height:1; }
+.stat-label { font-size:0.63rem; color:var(--muted); margin-top:5px; font-weight:500; }
+.tech-pills { display:flex; flex-wrap:wrap; gap:7px; }
+.pill { padding:4px 12px; border-radius:100px; font-size:0.66rem; font-weight:600; letter-spacing:0.04em; border:1px solid; }
+.pill-green  { border-color:rgba(0,245,212,0.3);  color:var(--accent);  background:rgba(0,245,212,0.05); }
+.pill-purple { border-color:rgba(123,47,255,0.35); color:#a78bfa;        background:rgba(123,47,255,0.06); }
+.pill-orange { border-color:rgba(255,107,53,0.3);  color:var(--accent3); background:rgba(255,107,53,0.05); }
+
+.scroll-hint {
+  position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  color:var(--muted); font-size:0.65rem; letter-spacing:0.12em;
+  animation: fadeIn 1s 1.2s ease both;
+}
+.scroll-line {
+  width:1px; height:36px;
+  background:linear-gradient(to bottom, var(--muted), transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%{transform:scaleY(0);transform-origin:top}
+  50%{transform:scaleY(1);transform-origin:top}
+  51%{transform:scaleY(1);transform-origin:bottom}
+  100%{transform:scaleY(0);transform-origin:bottom}
+}
+
+/* SECTION SHELL */
+.section-wrap { max-width:1200px; margin:0 auto; padding:100px 52px; }
+.section-label {
+  font-size:0.67rem; color:var(--accent); letter-spacing:0.2em;
+  text-transform:uppercase; font-weight:700; margin-bottom:12px;
+  display:flex; align-items:center; gap:12px;
+}
+.section-label::before { content:''; width:22px; height:1px; background:var(--accent); }
+.section-title {
+  font-family:'Plus Jakarta Sans',sans-serif; font-weight:800;
+  font-size:clamp(2rem,4vw,3rem); line-height:1.02;
+  letter-spacing:-0.03em; margin-bottom:60px;
+}
+.section-title em { font-style:normal; color:var(--accent); }
+
+/* EXPERIENCE */
+.exp-list { display:flex; flex-direction:column; }
+.exp-item {
+  display:grid; grid-template-columns:200px 1fr; gap:40px;
+  padding:40px 0; border-bottom:1px solid rgba(255,255,255,0.05);
+  transition:padding-left .3s, background .3s; border-radius:4px;
+}
+.exp-item:hover { background:rgba(0,245,212,0.018); padding-left:14px; }
+.exp-date { font-size:0.72rem; color:var(--muted); padding-top:4px; line-height:1.7; font-weight:500; }
+.exp-company { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:0.82rem; color:var(--accent); margin-bottom:3px; }
+.exp-role { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:1.25rem; margin-bottom:16px; letter-spacing:-0.02em; }
+.exp-bullets { list-style:none; display:flex; flex-direction:column; gap:10px; }
+.exp-bullets li { font-size:0.82rem; color:var(--muted); line-height:1.72; padding-left:18px; position:relative; }
+.exp-bullets li::before { content:'→'; position:absolute; left:0; color:var(--accent); font-size:0.72rem; top:2px; }
+.exp-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:18px; }
+.exp-tag { font-size:0.62rem; font-weight:600; padding:3px 10px; border-radius:4px; background:rgba(0,245,212,0.06); color:var(--accent); letter-spacing:0.05em; }
+
+/* PROJECTS */
+#projects { background:rgba(11,17,32,0.55); }
+.projects-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; }
+.project-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:30px; position:relative; overflow:hidden;
+  transition:transform .3s, border-color .3s, box-shadow .3s;
+}
+.project-card::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(0,245,212,0.07) 0%, transparent 60%);
+  opacity:0; transition:opacity .3s; pointer-events:none;
+}
+.project-card:hover::before { opacity:1; }
+.project-card:hover { transform:translateY(-6px); border-color:rgba(0,245,212,0.3); box-shadow:0 20px 50px rgba(0,0,0,0.3); }
+.project-icon { width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:18px; }
+.project-name { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:1.1rem; margin-bottom:9px; letter-spacing:-0.02em; }
+.project-desc { font-size:0.8rem; color:var(--muted); line-height:1.75; margin-bottom:18px; }
+.project-link { display:inline-flex; align-items:center; gap:6px; font-size:0.67rem; font-weight:700; color:var(--accent); text-decoration:none; letter-spacing:0.08em; text-transform:uppercase; transition:gap .2s; }
+.project-link:hover { gap:10px; }
+
+/* SKILLS */
+.skills-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; }
+.skill-category { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px; }
+.skill-cat-title { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:22px; display:flex; align-items:center; gap:8px; }
+.skill-cat-title span { font-size:1.1rem; }
+.skill-bars { display:flex; flex-direction:column; gap:15px; }
+.skill-name-row { display:flex; justify-content:space-between; margin-bottom:6px; }
+.skill-name { font-size:0.75rem; font-weight:500; }
+.skill-pct { font-size:0.67rem; color:var(--muted); }
+.skill-bar-bg { height:4px; background:rgba(255,255,255,0.05); border-radius:2px; overflow:hidden; }
+.skill-bar-fill { height:100%; width:0; border-radius:2px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width 1.1s cubic-bezier(0.4,0,0.2,1); }
+
+/* GITHUB */
+#github { background:rgba(11,17,32,0.55); }
+.github-card {
+  background:var(--card); border:1px solid var(--border); border-radius:18px; padding:48px;
+  position:relative; overflow:hidden; display:grid; grid-template-columns:1fr auto; gap:48px; align-items:center;
+}
+.github-card::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 80% 50%, rgba(123,47,255,0.07) 0%, transparent 65%); pointer-events:none; }
+.github-big-name { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:clamp(2rem,5vw,3.4rem); letter-spacing:-0.04em; margin-bottom:12px; }
+.github-sub { font-size:0.84rem; color:var(--muted); line-height:1.75; max-width:500px; }
+.github-repo-list { display:flex; flex-direction:column; gap:10px; margin-top:30px; }
+.repo-item { display:flex; align-items:center; gap:12px; padding:13px 18px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06); border-radius:8px; text-decoration:none; transition:border-color .22s, background .22s; }
+.repo-item:hover { border-color:var(--accent); background:rgba(0,245,212,0.04); }
+.repo-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.repo-name { font-size:0.82rem; font-weight:600; color:var(--text); flex:1; }
+.repo-lang { font-size:0.67rem; color:var(--muted); }
+.repo-arrow { color:var(--muted); font-size:0.8rem; transition:color .22s; }
+.repo-item:hover .repo-arrow { color:var(--accent); }
+.github-cta { display:flex; align-items:center; justify-content:center; width:148px; height:148px; border-radius:50%; background:rgba(0,245,212,0.06); border:1px solid var(--border); text-decoration:none; flex-direction:column; gap:8px; flex-shrink:0; transition:background .3s, transform .3s, border-color .3s; }
+.github-cta:hover { background:rgba(0,245,212,0.12); transform:scale(1.05); border-color:var(--accent); }
+.github-cta svg { color:var(--accent); }
+.github-cta-text { font-size:0.64rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
+
+/* FOOTER */
+.footer-wrap { max-width:1200px; margin:0 auto; padding:52px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:24px; }
+.footer-name { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:1rem; }
+.footer-contact { display:flex; gap:24px; flex-wrap:wrap; }
+.footer-link { font-size:0.73rem; color:var(--muted); text-decoration:none; font-weight:500; transition:color .22s; }
+.footer-link:hover { color:var(--accent); }
+
+/* REVEAL */
+.reveal { opacity:0; transform:translateY(36px); transition:opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity:1; transform:none; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none} }
+@keyframes fadeIn { from{opacity:0}to{opacity:1} }
+
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:44px}
+  .exp-item{grid-template-columns:1fr;gap:6px}
+  .github-card{grid-template-columns:1fr}
+  .github-cta{display:none}
+}
+@media(max-width:600px){
+  nav{padding:16px 20px}
+  .nav-links{display:none}
+  .section-wrap{padding:64px 20px}
+  .footer-wrap{flex-direction:column;align-items:flex-start;padding:40px 20px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <a class="nav-logo" href="#">GJ</a>
+  <div class="nav-links">
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#github">GitHub</a>
+    <a href="mailto:gaganj2002@gmail.com">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag"><div class="tag-dot"></div>AI Software Engineer</div>
+      <h1 class="hero-name">Gagan<br><span>Jagadish</span></h1>
+      <p class="hero-desc">MS in Computer Science (AI, Robotics &amp; Gaming) from UNC Charlotte. Building production AI systems — from Gemini-powered inspection platforms to deep-fake detection algorithms — that drive measurable operational impact.</p>
+      <div class="hero-btns">
+        <a href="mailto:gaganj2002@gmail.com" class="btn-primary">Get in touch ↗</a>
+        <a href="https://www.linkedin.com/in/GaganJagadish" target="_blank" class="btn-secondary">LinkedIn →</a>
+      </div>
+    </div>
+    <div class="hero-card-wrap" id="tiltWrap">
+      <div class="hero-card" id="heroCard">
+        <div class="card-glow" id="cardGlow"></div>
+        <div class="card-header">
+          <div class="card-avatar">GJ</div>
+          <div>
+            <div class="card-title">Gagan Jagadish</div>
+            <div class="card-sub">Charlotte, NC &nbsp;·&nbsp; gaganj2002@gmail.com</div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-num">3+</div>
+            <div class="stat-label">Years Experience</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">MS</div>
+            <div class="stat-label">UNC Charlotte CS</div>
+          </div>
+        </div>
+        <div class="tech-pills">
+          <span class="pill pill-green">Python</span>
+          <span class="pill pill-purple">LLMs</span>
+          <span class="pill pill-green">Gemini</span>
+          <span class="pill pill-orange">AWS</span>
+          <span class="pill pill-purple">PyTorch</span>
+          <span class="pill pill-green">RAG</span>
+          <span class="pill pill-orange">XGBoost</span>
+          <span class="pill pill-purple">React</span>
+          <span class="pill pill-green">Docker</span>
+          <span class="pill pill-orange">Node.js</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>SCROLL</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-wrap">
+    <div class="section-label reveal">Work History</div>
+    <h2 class="section-title reveal">Where I've <em>built</em> things</h2>
+    <div class="exp-list">
+
+      <div class="exp-item reveal">
+        <div class="exp-date">May 2025 – Present<br><br>Charlotte, NC</div>
+        <div>
+          <div class="exp-company">Bridge Investment Group</div>
+          <div class="exp-role">AI Software Engineer</div>
+          <ul class="exp-bullets">
+            <li>Leveraging Google Gemini API to automate lease audit workflows — extracting, interpreting, and comparing lease documents against property management systems to flag discrepancies with high accuracy.</li>
+            <li>Engineering Turn Scope, a real-time AI inspection platform using Gemini, AWS Kinesis &amp; Salesforce for live audio-visual analysis of apartment units, auto-generating damage reports and work orders — reducing inspection time by 40% and documentation time by 70%.</li>
+            <li>Built a Turn Cost Prediction system using XGBoost on Salesforce data, engineering features across maintenance history, lease data, and spending to predict turnover costs at 85% accuracy and flag high-cost units for proactive budgeting.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">Gemini API</span><span class="exp-tag">AWS Kinesis</span><span class="exp-tag">Salesforce</span><span class="exp-tag">XGBoost</span><span class="exp-tag">Python</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-date">Jan 2024 – Apr 2025<br><br>Remote</div>
+        <div>
+          <div class="exp-company">BL Healthcare</div>
+          <div class="exp-role">Software Developer</div>
+          <ul class="exp-bullets">
+            <li>Designed a health monitoring Android UI with Java, RESTful APIs &amp; Django REST Framework — improving data accessibility by 30% across clinics and external vendors.</li>
+            <li>Implemented real-time data ingestion pipelines reducing latency by 25%; built live analytics dashboards in AngularJS empowering stakeholders with real-time visibility.</li>
+            <li>Automated hardware testing and ETL pipelines, cutting manual effort by 40% and accelerating production cycles by improving data flow between embedded systems and backend infrastructure.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">Android Studio</span><span class="exp-tag">Java</span><span class="exp-tag">Django REST</span><span class="exp-tag">AngularJS</span><span class="exp-tag">ETL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-date">Aug 2023 – May 2024<br><br>UNC Charlotte</div>
+        <div>
+          <div class="exp-company">UNC Charlotte — ML Research</div>
+          <div class="exp-role">Graduate ML Research Assistant</div>
+          <ul class="exp-bullets">
+            <li>Built Python deep learning solutions to embed 100-bit watermarks into X-ray image datasets, achieving 95% accuracy in deepfake detection and protecting medical image integrity.</li>
+            <li>Engineered deepfake fingerprinting algorithms leveraging GPU computing — reducing real-time detection latency by over 80%, enhancing security in medical imaging.</li>
+            <li>Conducted in-depth research on adversarial attacks and watermark traceability; compiled detailed reports that improved research efficiency and technical documentation by 40%.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">PyTorch</span><span class="exp-tag">Deep Learning</span><span class="exp-tag">GPU Computing</span><span class="exp-tag">Computer Vision</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-date">Aug 2022 – Nov 2022<br><br>Startup</div>
+        <div>
+          <div class="exp-company">OneTouch</div>
+          <div class="exp-role">Android Developer Intern</div>
+          <ul class="exp-bullets">
+            <li>Integrated Google Gemini GenAI via API to develop a chatbot and course-based recommender system, boosting student engagement by 25% using Firebase and REST APIs for real-time data management.</li>
+            <li>Optimized Firebase API and database integration — reduced post-release bug reports by 25% and improved overall mobile app performance and user experience.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">Gemini</span><span class="exp-tag">Firebase</span><span class="exp-tag">REST API</span><span class="exp-tag">Python</span><span class="exp-tag">Android</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-wrap">
+    <div class="section-label reveal">Projects</div>
+    <h2 class="section-title reveal">Things I've <em>shipped</em></h2>
+    <div class="projects-grid">
+
+      <div class="project-card reveal">
+        <div class="project-icon" style="background:rgba(0,245,212,0.1)">✈️</div>
+        <div class="project-name">roam.ai</div>
+        <div class="project-desc">Local-first full-stack travel planner and social companion app. AI-assisted destination planning via Ollama (local LLM), booking-style trip flows, traveler discovery, direct messaging, and group chat — built on Node.js, Express, Socket.io, and SQLite with JWT auth.</div>
+        <div class="tech-pills" style="margin-bottom:18px">
+          <span class="pill pill-green">Node.js</span><span class="pill pill-purple">Ollama / LLM</span><span class="pill pill-orange">Socket.io</span><span class="pill pill-green">SQLite</span><span class="pill pill-purple">JavaScript</span>
+        </div>
+        <a href="https://github.com/gaganj007/roam.ai" target="_blank" class="project-link">View on GitHub <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-icon" style="background:rgba(123,47,255,0.1)">🍽️</div>
+        <div class="project-name">FridgeSense</div>
+        <div class="project-desc">AI-powered web app generating recipe suggestions from user-input ingredients. YOLOv8 delivers 90% accurate object detection; ChatGPT API drives NLP ingredient identification — reducing search time by 20%. Backed by Azure for real-time updates.</div>
+        <div class="tech-pills" style="margin-bottom:18px">
+          <span class="pill pill-green">Python</span><span class="pill pill-purple">React</span><span class="pill pill-orange">YOLOv8</span><span class="pill pill-green">ChatGPT API</span><span class="pill pill-purple">Azure</span>
+        </div>
+        <a href="https://github.com/gaganj007" target="_blank" class="project-link">View Profile <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-icon" style="background:rgba(255,107,53,0.1)">🏠</div>
+        <div class="project-name">Turn Scope</div>
+        <div class="project-desc">Real-time AI apartment inspection platform. Live audio-visual analysis via Google Gemini + AWS Kinesis auto-generates damage reports and work orders — cutting inspection time by 40% and documentation time by 70%.</div>
+        <div class="tech-pills" style="margin-bottom:18px">
+          <span class="pill pill-green">Gemini</span><span class="pill pill-orange">AWS Kinesis</span><span class="pill pill-purple">Salesforce</span><span class="pill pill-green">Python</span>
+        </div>
+        <span class="project-link" style="opacity:0.4;cursor:default">Professional Project</span>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-icon" style="background:rgba(0,245,212,0.1)">🗡️</div>
+        <div class="project-name">HackReality 2021</div>
+        <div class="project-desc">3D Blender sword model rendered as a game loading screen, submitted to Hack Reality 2021. Features custom textures (dirt, sky, leather, blade) alongside original lore for "The Phoenix Sword."</div>
+        <div class="tech-pills" style="margin-bottom:18px">
+          <span class="pill pill-orange">Blender</span><span class="pill pill-green">Java</span><span class="pill pill-purple">3D Modeling</span>
+        </div>
+        <a href="https://github.com/gaganj007/HackReality" target="_blank" class="project-link">View on GitHub <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-icon" style="background:rgba(123,47,255,0.1)">🧬</div>
+        <div class="project-name">Deepfake Fingerprinting</div>
+        <div class="project-desc">Research system for medical imaging security. Embeds 100-bit watermarks into X-ray datasets; GPU-accelerated fingerprinting algorithms detect deepfakes at 95% accuracy with over 80% latency reduction versus baseline.</div>
+        <div class="tech-pills" style="margin-bottom:18px">
+          <span class="pill pill-purple">PyTorch</span><span class="pill pill-green">GPU Computing</span><span class="pill pill-orange">TensorFlow</span><span class="pill pill-green">Python</span>
+        </div>
+        <span class="project-link" style="opacity:0.4;cursor:default">Research Project</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-wrap">
+    <div class="section-label reveal">Technical Depth</div>
+    <h2 class="section-title reveal">My <em>toolkit</em></h2>
+    <div class="skills-container">
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-title"><span>⚡</span> Languages</div>
+        <div class="skill-bars">
+          <div><div class="skill-name-row"><span class="skill-name">Python</span><span class="skill-pct">95%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="95"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">Java</span><span class="skill-pct">85%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="85"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">JavaScript / TypeScript</span><span class="skill-pct">80%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="80"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">React</span><span class="skill-pct">78%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="78"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">C / C++</span><span class="skill-pct">65%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="65"></div></div></div>
+        </div>
+      </div>
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-title"><span>🤖</span> AI / ML</div>
+        <div class="skill-bars">
+          <div><div class="skill-name-row"><span class="skill-name">LLMs — Gemini / OpenAI</span><span class="skill-pct">92%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="92"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">PyTorch / TensorFlow</span><span class="skill-pct">88%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="88"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">RAG / NLP</span><span class="skill-pct">85%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="85"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">Computer Vision / YOLO</span><span class="skill-pct">80%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="80"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">Scikit-Learn / XGBoost</span><span class="skill-pct">85%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="85"></div></div></div>
+        </div>
+      </div>
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-title"><span>☁️</span> Cloud &amp; Infra</div>
+        <div class="skill-bars">
+          <div><div class="skill-name-row"><span class="skill-name">AWS (EC2, Lambda, RDS, Kinesis)</span><span class="skill-pct">82%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="82"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">Docker / Linux</span><span class="skill-pct">78%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="78"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">REST APIs</span><span class="skill-pct">90%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="90"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">SQL / ETL / Pandas</span><span class="skill-pct">85%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="85"></div></div></div>
+          <div><div class="skill-name-row"><span class="skill-name">Firebase / Azure</span><span class="skill-pct">72%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-w="72"></div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- GITHUB -->
+<section id="github">
+  <div class="section-wrap">
+    <div class="section-label reveal">Open Source</div>
+    <h2 class="section-title reveal">Find me on <em>GitHub</em></h2>
+    <div class="github-card reveal">
+      <div>
+        <div class="github-big-name">@gaganj007</div>
+        <div class="github-sub">MS CS grad from UNC Charlotte building AI-powered real-world solutions. Projects span full-stack travel apps, 3D graphics, computer vision, NLP, and cloud-based AI systems.</div>
+        <div class="github-repo-list">
+          <a href="https://github.com/gaganj007/roam.ai" target="_blank" class="repo-item">
+            <div class="repo-dot" style="background:#f7df1e"></div>
+            <span class="repo-name">roam.ai</span>
+            <span class="repo-lang">JavaScript · Node.js · Ollama · Socket.io</span>
+            <span class="repo-arrow">↗</span>
+          </a>
+          <a href="https://github.com/gaganj007/HackReality" target="_blank" class="repo-item">
+            <div class="repo-dot" style="background:#f0a500"></div>
+            <span class="repo-name">HackReality</span>
+            <span class="repo-lang">Java · 3D Blender · Hack Reality 2021</span>
+            <span class="repo-arrow">↗</span>
+          </a>
+          <a href="https://github.com/gaganj007" target="_blank" class="repo-item">
+            <div class="repo-dot" style="background:#3572A5"></div>
+            <span class="repo-name">FridgeSense</span>
+            <span class="repo-lang">Python · React · YOLOv8 · ChatGPT API</span>
+            <span class="repo-arrow">↗</span>
+          </a>
+          <a href="https://github.com/gaganj007" target="_blank" class="repo-item">
+            <div class="repo-dot" style="background:var(--accent)"></div>
+            <span class="repo-name">View all repositories</span>
+            <span class="repo-lang">github.com/gaganj007</span>
+            <span class="repo-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+      <a href="https://github.com/gaganj007" target="_blank" class="github-cta">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+        <span class="github-cta-text">Visit Profile</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<section>
+  <div class="footer-wrap">
+    <div class="footer-name">Gagan Jagadish</div>
+    <div class="footer-contact">
+      <a href="mailto:gaganj2002@gmail.com" class="footer-link">gaganj2002@gmail.com</a>
+      <a href="https://www.linkedin.com/in/GaganJagadish" target="_blank" class="footer-link">LinkedIn ↗</a>
+      <a href="https://github.com/gaganj007" target="_blank" class="footer-link">GitHub ↗</a>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ── CURSOR ──
+   Uses transform instead of left/top so it's GPU-accelerated and works in iframes */
+const dot  = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let mx=0, my=0, rx=0, ry=0;
+
+window.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+
+(function tickCursor(){
+  rx += (mx-rx)*0.13;
+  ry += (my-ry)*0.13;
+  dot.style.transform  = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(tickCursor);
+})();
+
+document.querySelectorAll('a,button,.project-card,.stat-box').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ dot.style.width=dot.style.height='18px'; ring.style.opacity='0.3'; });
+  el.addEventListener('mouseleave',()=>{ dot.style.width=dot.style.height='10px'; ring.style.opacity='0.5'; });
+});
+
+/* ── 3D TILT CARD ── */
+const tiltWrap = document.getElementById('tiltWrap');
+const heroCard = document.getElementById('heroCard');
+const cardGlow = document.getElementById('cardGlow');
+tiltWrap.addEventListener('mousemove', e=>{
+  const r=tiltWrap.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width-.5;
+  const y=(e.clientY-r.top)/r.height-.5;
+  heroCard.style.transform=`rotateY(${x*18}deg) rotateX(${-y*18}deg) translateZ(18px)`;
+  cardGlow.style.background=`radial-gradient(circle at ${(x+.5)*100}% ${(y+.5)*100}%, rgba(0,245,212,0.1) 0%, transparent 65%)`;
+});
+tiltWrap.addEventListener('mouseleave',()=>{ heroCard.style.transform=''; });
+
+/* ── PROJECT CARD SPOTLIGHT ── */
+document.querySelectorAll('.project-card').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+/* ── CANVAS PARTICLE FIELD ── */
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,dots=[];
+function resize(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+  dots=Array.from({length:70},()=>({
+    x:Math.random()*W, y:Math.random()*H,
+    vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28,
+    r:Math.random()*1.4+.4, a:Math.random()
+  }));
+}
+resize();
+window.addEventListener('resize',resize);
+let cmx=0,cmy=0;
+window.addEventListener('mousemove',e=>{cmx=e.clientX;cmy=e.clientY;});
+
+(function drawLoop(){
+  ctx.clearRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle='rgba(0,245,212,0.027)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // particles
+  dots.forEach((d,i)=>{
+    d.x+=d.vx;d.y+=d.vy;
+    if(d.x<0)d.x=W;if(d.x>W)d.x=0;
+    if(d.y<0)d.y=H;if(d.y>H)d.y=0;
+    for(let j=i+1;j<dots.length;j++){
+      const b=dots[j],dx=d.x-b.x,dy=d.y-b.y,dist=Math.hypot(dx,dy);
+      if(dist<130){
+        ctx.beginPath();ctx.strokeStyle=`rgba(0,245,212,${.055*(1-dist/130)})`;ctx.lineWidth=.5;
+        ctx.moveTo(d.x,d.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
+    }
+    ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,245,212,${d.a*.38})`;ctx.fill();
+  });
+  // mouse glow
+  const g=ctx.createRadialGradient(cmx,cmy,0,cmx,cmy,280);
+  g.addColorStop(0,'rgba(123,47,255,0.045)');g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  requestAnimationFrame(drawLoop);
+})();
+
+/* ── SCROLL REVEAL ── */
+const ro=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*65);ro.unobserve(e.target);}
+  });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ── SKILL BARS ── */
+const bo=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.skill-bar-fill').forEach(b=>{ b.style.width=b.dataset.w+'%'; });
+      bo.unobserve(e.target);
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('.skill-category').forEach(el=>bo.observe(el));
+</script>
+</body>
+</html>
